@@ -70,6 +70,26 @@
         that: zoxide_version.rc == 0
         fail_msg: "zoxide is not installed"
 
+    - name: Check that dnsutils (dig) is installed
+      ansible.builtin.command: dig -v # noqa command-instead-of-module
+      register: dig_version
+      changed_when: false
+
+    - name: Assert dnsutils (dig) is installed
+      ansible.builtin.assert:
+        that: dig_version.rc == 0
+        fail_msg: "dnsutils (dig) is not installed"
+
+    - name: Check that traceroute is installed
+      ansible.builtin.command: traceroute --version # noqa command-instead-of-module
+      register: traceroute_version
+      changed_when: false
+
+    - name: Assert traceroute is installed
+      ansible.builtin.assert:
+        that: traceroute_version.rc == 0
+        fail_msg: "traceroute is not installed"
+
     # -------------------------------------------------------------------------
     # system role — fd and bat compatibility symlinks
     # -------------------------------------------------------------------------

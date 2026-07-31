@@ -4,6 +4,7 @@ system_packages:
   - build-essential
   - cloc
   - curl
+  - dnsutils
   - entr
   - fd-find
   - ffmpeg
@@ -19,6 +20,7 @@ system_packages:
   - procps
   - ripgrep
   - stow
+  - traceroute
   - unar
   - unzip
   - xclip
