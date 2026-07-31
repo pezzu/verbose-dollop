@@ -8,9 +8,9 @@ Baseline system setup: apt packages, shell, editor, and fonts.
 
 Installs a curated set of packages via apt. Fully configurable via `system_packages`.
 
-Default packages include: `bat`, `build-essential`, `cloc`, `curl`, `entr`, `fd-find`, `ffmpeg`,
-`ffmpegthumbnailer`, `file`, `git`, `graphviz`, `imagemagick`, `jq`, `libpoppler-dev`,
-`lsd`, `lrzsz`, `procps`, `ripgrep`, `stow`, `unar`, `xclip`, `wrk`, `zoxide`, `zssh`.
+Default packages include: `bat`, `build-essential`, `cloc`, `curl`, `dnsutils`, `entr`, `fd-find`,
+`ffmpeg`, `ffmpegthumbnailer`, `file`, `git`, `graphviz`, `imagemagick`, `jq`, `libpoppler-dev`,
+`lsd`, `lrzsz`, `procps`, `ripgrep`, `stow`, `traceroute`, `unar`, `xclip`, `wrk`, `zoxide`, `zssh`.
 
 Also creates compatibility symlinks for `fd` and `bat` in `~/.local/bin/`.
 
