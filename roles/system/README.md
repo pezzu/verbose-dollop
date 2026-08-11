@@ -70,6 +70,11 @@ fuzzy finder for interactive filtering of any list.
 Installs [herdr](https://github.com/ogulcancelik/herdr) via Homebrew (`herdr` formula). An
 agent multiplexer that lives in your terminal.
 
+### hunk
+
+Installs [hunk](https://hunk.dev) via Homebrew (`hunk` formula). A review-first terminal
+diff viewer for agent-authored changesets.
+
 ## Role Variables
 
 | Variable | Default | Description |

@@ -239,6 +239,22 @@
         fail_msg: "herdr is not installed"
 
     # -------------------------------------------------------------------------
+    # system role — hunk
+    # -------------------------------------------------------------------------
+
+    - name: Check that hunk is installed
+      ansible.builtin.command: hunk --version
+      environment:
+        PATH: "{{ target_path }}"
+      register: hunk_version
+      changed_when: false
+
+    - name: Assert hunk is installed
+      ansible.builtin.assert:
+        that: hunk_version.rc == 0
+        fail_msg: "hunk is not installed"
+
+    # -------------------------------------------------------------------------
     # system role — Oh My Zsh
     # -------------------------------------------------------------------------
 

@@ -34,3 +34,6 @@
 
 - name: Install herdr
   ansible.builtin.import_tasks: tasks/herdr.yml
+
+- name: Install hunk
+  ansible.builtin.import_tasks: tasks/hunk.yml
