@@ -4,12 +4,18 @@
     name: immanuwell/droast
     url: https://github.com/immanuwell/homebrew-droast.git
     state: present
-    path: >-
-      /home/linuxbrew/.linuxbrew/bin:/opt/homebrew/bin:/usr/local/bin:{{ ansible_facts['env']['PATH'] }}
+    path: "{{ system_brew_path }}"
+
+# Homebrew refuses to load formulae from third-party taps unless they are trusted
+- name: Trust droast formula
+  ansible.builtin.command: brew trust --formula immanuwell/droast/droast
+  environment:
+    PATH: "{{ system_brew_path }}"
+  register: devtools_droast_trust
+  changed_when: "'Already trusted' not in devtools_droast_trust.stdout"
 
 - name: Install droast via Homebrew
   community.general.homebrew:
     name: immanuwell/droast/droast
     state: present
-    path: >-
-      /home/linuxbrew/.linuxbrew/bin:/opt/homebrew/bin:/usr/local/bin:{{ ansible_facts['env']['PATH'] }}
+    path: "{{ system_brew_path }}"

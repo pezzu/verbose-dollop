@@ -1,4 +1,10 @@
 ---
+- name: Check that Docker Engine is supported.
+  ansible.builtin.assert:
+    that: ansible_facts['distribution'] == 'Ubuntu'
+    fail_msg: "devtools_docker_engine is supported on Ubuntu only"
+    quiet: true
+
 - name: Ensure old versions of Docker are not installed.
   become: true
   ansible.builtin.package:

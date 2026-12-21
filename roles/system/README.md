@@ -1,23 +1,28 @@
 # system
 
-Baseline system setup: apt packages, shell, editor, and fonts.
+Baseline system setup: command-line packages, shell, editor, and fonts.
 
 ## Components
 
-### Apt packages
+### Prerequisites
 
-Installs a curated set of packages via apt. Fully configurable via `system_packages`.
+Checks for the tools Homebrew needs (compiler, `make`, `curl`, `file`, `git`, `ps`) and `unzip`. Missing ones are
+installed with the system package manager on Debian, Red Hat, Arch and SUSE families. On image-based (ostree)
+systems the role stops and lists the missing tools instead.
 
-Default packages include: `bat`, `build-essential`, `cloc`, `curl`, `entr`, `fd-find`, `ffmpeg`,
-`ffmpegthumbnailer`, `file`, `git`, `graphviz`, `imagemagick`, `jq`, `libpoppler-dev`,
-`lsd`, `lrzsz`, `procps`, `ripgrep`, `stow`, `unar`, `xclip`, `wrk`, `zoxide`, `zssh`.
+### Packages
 
-Also creates compatibility symlinks for `fd` and `bat` in `~/.local/bin/`.
+Installs a curated set of packages via Homebrew. Fully configurable via `system_packages`.
+
+Default packages: `bat`, `cloc`, `entr`, `fd`, `ffmpeg`, `ffmpegthumbnailer`, `fontconfig`, `graphviz`,
+`imagemagick`, `jq`, `lrzsz`, `lsd`, `poppler`, `ripgrep`, `stow`, `unar`, `wrk`, `xclip`, `zoxide`, `zssh`.
+
+Links to the apt versions of `fd` and `bat` left in `~/.local/bin/` by earlier versions of the role are removed.
 
 ### zsh + Oh My Zsh
 
-Installs `zsh` via apt, installs [Oh My Zsh](https://ohmyz.sh) if not already present, and sets
-`zsh` as the default shell.
+Uses the system `zsh` if there is one, otherwise installs it via Homebrew and adds it to `/etc/shells`.
+Installs [Oh My Zsh](https://ohmyz.sh) if not already present, and sets `zsh` as the default shell.
 
 ### Neovim
 
@@ -75,7 +80,11 @@ agent multiplexer that lives in your terminal.
 | Variable | Default | Description |
 |---|---|---|
 | `system_local_bin` | `~/.local/bin/` | Directory for local user binaries and symlinks |
-| `system_packages` | *(see defaults/main.yml)* | List of apt packages to install |
+| `system_brew_prefix` | `/home/linuxbrew/.linuxbrew` | Homebrew installation prefix |
+| `system_brew_path` | *(see defaults/main.yml)* | `PATH` used to run Homebrew and its packages |
+| `system_prerequisite_commands` | *(see defaults/main.yml)* | Commands that must be provided by the system |
+| `system_prerequisite_packages` | *(see defaults/main.yml)* | Packages with those commands, by OS family |
+| `system_packages` | *(see defaults/main.yml)* | List of Homebrew packages to install |
 | `system_nerd_fonts.version` | `v3.3.0` | Nerd Fonts release tag to install |
 | `system_nerd_fonts.fonts` | *(see defaults/main.yml)* | List of font names to install |
 

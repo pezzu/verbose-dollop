@@ -1,13 +1,36 @@
 # devtools
 
-Install container runtimes: Docker CE and Podman. Includes language
+Install Podman and a Docker client that uses it. Includes language
 toolchains: Rustup, Go, and nvm, plus terminal AI coding agents.
 
 ## Components
 
+### Podman
+
+Installs [Podman](https://podman.io) from the system package manager, unless it is already there, and enables
+its user API socket. Podman is not installed via Homebrew because rootless containers rely on the AppArmor and
+SELinux policies of the distribution.
+
+### Docker client
+
+Installs the `docker` CLI and the Compose plugin via Homebrew, and points them to Podman:
+
+- creates and selects a `podman` Docker context
+- sets `DOCKER_HOST` in `~/.config/environment.d/docker-host.conf` for tools that ignore contexts. It is applied
+  to desktop sessions at the next login. For SSH sessions, export it in dotfiles:
+
+  ```sh
+  export DOCKER_HOST="unix:///run/user/$(id -u)/podman/podman.sock"
+  ```
+
+`docker-buildx` is not installed on purpose. With it, `docker build` runs in a separate BuildKit container and
+does not load the image into Podman. Without it, images are built by Podman, and the CLI prints a deprecation
+notice about the legacy builder.
+
 ### Docker CE
 
-Installs the official Docker CE packages from the Docker apt repository:
+Optional, Ubuntu only. With `devtools_docker_engine: true`, installs the official packages from the Docker apt
+repository instead of the Docker client described above:
 
 - `docker-ce` — Docker engine
 - `docker-ce-cli` — Docker CLI
@@ -15,15 +38,6 @@ Installs the official Docker CE packages from the Docker apt repository:
 - `containerd.io` — container runtime
 - `docker-buildx-plugin` — multi-platform image builder
 - `docker-compose-plugin` — Compose V2 CLI plugin
-
-### Podman
-
-Installs [Podman](https://podman.io) from the system apt repository.
-
-When `devtools_podman.docker_bindings: true`, also installs:
-
-- `podman-docker` — drop-in `docker` CLI shim
-- `docker-compose` — Compose compatibility layer
 
 ### Rustup
 
@@ -87,7 +101,7 @@ Dockerfiles.
 
 | Variable | Default | Description |
 |---|---|---|
-| `devtools_podman.docker_bindings` | `false` | Install Docker-compatible shims for Podman |
+| `devtools_docker_engine` | `false` | Install Docker CE instead of the Podman-backed Docker client (Ubuntu only) |
 
 ## License
 

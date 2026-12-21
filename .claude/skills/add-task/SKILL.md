@@ -3,7 +3,7 @@ name: add-task
 description: >
   Adds a new installation or configuration task to the Ansible roles in this
   playbook (system, devtools, devops). Handles installation method research
-  (Homebrew first, then apt, then direct GitHub release), user verification,
+  (Homebrew first, then direct GitHub release, then system packages), user verification,
   task implementation, role meta/README updates, main README update, and
   super-linter run. Use when adding, installing, configuring, or setting up
   a new tool, package, or system component.
@@ -37,10 +37,11 @@ Investigate in priority order, then present all findings to user:
 
 1. **Homebrew** — fetch `https://formulae.brew.sh/formula/<tool>` and
    `https://formulae.brew.sh/cask/<tool>`; note any required tap
-2. **apt** — check if available in standard Debian/Ubuntu repositories
-3. **GitHub direct** — locate `<owner>/<repo>`; verify `GET
+2. **GitHub direct** — locate `<owner>/<repo>`; verify `GET
    /repos/<owner>/<repo>/releases/latest` returns a `tag_name`; note
    the version-string format for comparison
+3. **System packages** — last resort; must work on, or be skipped for, every
+   supported distribution (apt, dnf, pacman, zypper, image-based)
 
 ### Step 4 — Verify with user
 
@@ -49,7 +50,7 @@ Present ranked findings and confirm the preferred method before writing any code
 ### Step 5 — Implement task file
 
 Create `roles/<role>/tasks/<tool>.yml` using the appropriate pattern from
-[REFERENCE.md](REFERENCE.md) (Homebrew / APT / GitHub Release).
+[REFERENCE.md](REFERENCE.md) (Homebrew / GitHub Release / APT).
 
 Add an `import_tasks` entry to `roles/<role>/tasks/main.yml` matching that
 role's existing import style (see REFERENCE.md → tasks/main.yml entry).

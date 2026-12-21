@@ -1,9 +1,12 @@
 ---
-- name: Install system packages
-  ansible.builtin.import_tasks: tasks/packages.yml
+- name: Install prerequisites
+  ansible.builtin.import_tasks: tasks/prerequisites.yml
 
 - name: Install Homebrew
   ansible.builtin.import_tasks: tasks/brew.yml
+
+- name: Install system packages
+  ansible.builtin.import_tasks: tasks/packages.yml
 
 - name: Install tmux
   ansible.builtin.import_tasks: tasks/tmux.yml

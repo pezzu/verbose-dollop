@@ -8,7 +8,7 @@ Patterns, templates, and update checklists for the `add-task` workflow.
 
 | Tool category | Suggested role | Notes |
 |---|---|---|
-| apt packages, shell utilities, editors, fonts | `system` | No Homebrew dependency |
+| Shell utilities, editors, fonts | `system` | Simple packages go to `system_packages` |
 | Container runtimes, compilers, language toolchains | `devtools` | Build and runtime environment |
 | Cloud CLIs, Kubernetes tools, HashiCorp, infra tools | `devops` | Requires Homebrew from `system` |
 | Ambiguous / cross-cutting | ask user | No clear single mapping |
@@ -124,8 +124,7 @@ Use for any tool available as a Homebrew formula.
   community.general.homebrew:
     name: <formula>
     state: present
-    path: >-
-      /home/linuxbrew/.linuxbrew/bin:/opt/homebrew/bin:/usr/local/bin:{{ ansible_facts['env']['PATH'] }}
+    path: "{{ system_brew_path }}"
 ```
 
 If several packages need to be installed use loop
@@ -136,8 +135,7 @@ If several packages need to be installed use loop
   community.general.homebrew:
     name: "{{ item }}"
     state: present
-    path: >-
-      /home/linuxbrew/.linuxbrew/bin:/opt/homebrew/bin:/usr/local/bin:{{ ansible_facts['env']['PATH'] }}
+    path: "{{ system_brew_path }}"
   loop:
     - <formula>
 ```
@@ -149,15 +147,22 @@ When a tap is required, add a preceding task:
   community.general.homebrew_tap:
     name: <vendor>/<tap>
     state: present
-    path: >-
-      /home/linuxbrew/.linuxbrew/bin:/opt/homebrew/bin:/usr/local/bin:{{ ansible_facts['env']['PATH'] }}
+    path: "{{ system_brew_path }}"
+
+- name: Trust <tool> formula
+  ansible.builtin.command: brew trust --formula <vendor>/<tap>/<tool>
+  environment:
+    PATH: "{{ system_brew_path }}"
+  register: <role>_<tool>_trust
+  changed_when: "'Already trusted' not in <role>_<tool>_trust.stdout"
 ```
 
 ---
 
 ## APT Pattern
 
-Use for tools available as standard Debian/Ubuntu packages.
+Last resort. The playbook supports several distributions, so apt-only tasks must be
+optional. If the package has the same name everywhere, use `ansible.builtin.package`.
 
 ```yaml
 ---
@@ -172,7 +177,7 @@ Use for tools available as standard Debian/Ubuntu packages.
 ```
 
 When the package requires a third-party apt repository, follow the Docker
-pattern in `roles/devtools/tasks/docker.yml`:
+pattern in `roles/devtools/tasks/docker_engine.yml`:
 
 1. Install `apt-transport-https`, `gnupg`, `ca-certificates`
 2. Add GPG key via `ansible.builtin.apt_key`

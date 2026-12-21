@@ -36,6 +36,8 @@
 
         - name: Run GAH install script
           ansible.builtin.command: "{{ system_gah_install_script_path }}"
+          environment:
+            PATH: "{{ system_brew_path }}" # the script needs jq
           changed_when: true
 
         - name: Clean up install script

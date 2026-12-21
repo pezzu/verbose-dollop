@@ -2,6 +2,8 @@
 
 set -euo pipefail
 
+BREW_PREFIX=/home/linuxbrew/.linuxbrew
+
 function is_interactive() {
     [[ -t 0 && -t 1 ]]
 }
@@ -34,38 +36,82 @@ function authorize_sudo() {
     exit 1
 }
 
-function prepare_machine() {
-    echo "Installing python"
+# Keep the tools and packages in sync with roles/system/defaults/main.yml
+function missing_prerequisites() {
+    local tool
+    local -a missing=()
 
-    local install_python=false
-    local install_ansible=false
+    for tool in cc c++ curl file git make ps python3 unzip
+    do
+        has_command "$tool" || missing+=("$tool")
+    done
 
-    if ! has_command python3
+    echo "${missing[*]}"
+}
+
+function install_prerequisites() {
+    local missing
+    missing="$(missing_prerequisites)"
+
+    if [ -z "$missing" ]
     then
-        install_python=true
+        return
     fi
 
+    echo "Installing prerequisites: $missing"
+
+    # Image-based systems, e.g. Fedora Atomic, cannot install packages in place
+    if [ -e /run/ostree-booted ]
+    then
+        echo "This is an image-based system. Add the missing tools to the image and run the script again."
+        exit 1
+    fi
+
+    if has_command apt-get
+    then
+        authorize_sudo
+        sudo -n apt-get -qq update
+        sudo -n apt-get -qq install -y build-essential curl file git procps python3 unzip
+    elif has_command dnf
+    then
+        authorize_sudo
+        sudo -n dnf -q install -y curl file gcc gcc-c++ git make procps-ng python3 unzip
+    elif has_command pacman
+    then
+        authorize_sudo
+        sudo -n pacman -Syu --needed --noconfirm base-devel curl file git procps-ng python unzip
+    elif has_command zypper
+    then
+        authorize_sudo
+        sudo -n zypper -q -n install curl file gcc gcc-c++ git make procps python3 unzip
+    else
+        echo "Unsupported package manager. Install the missing tools and run the script again."
+        exit 1
+    fi
+}
+
+function install_homebrew() {
+    if ! has_command brew && [ ! -x "$BREW_PREFIX/bin/brew" ]
+    then
+        echo "Installing Homebrew"
+        authorize_sudo
+
+        local script
+        script="$(curl -fsSL https://raw.githubusercontent.com/Homebrew/install/HEAD/install.sh)"
+        NONINTERACTIVE=1 bash -c "$script"
+    fi
+
+    if ! has_command brew
+    then
+        eval "$("$BREW_PREFIX/bin/brew" shellenv)"
+    fi
+}
+
+function install_ansible() {
     if ! has_command ansible
     then
-        install_ansible=true
-    fi
-
-    if $install_python || $install_ansible
-    then
-      authorize_sudo
-      sudo -n apt -q -qq update -y
-    fi
-
-    if $install_python
-    then
-        sudo -n apt -q -qq install -y python3 python3-pip
-    fi
-
-    echo "Installing ansible"
-    if $install_ansible
-    then
-        sudo -n apt-add-repository --yes --no-update ppa:ansible/ansible
-        sudo -n apt -q -qq install -y ansible
+        echo "Installing ansible"
+        brew install ansible
     fi
 }
 
@@ -95,6 +141,8 @@ function run_playbook() {
 }
 
 ensure_not_root
-prepare_machine
+install_prerequisites
+install_homebrew
+install_ansible
 install_requirements
 run_playbook

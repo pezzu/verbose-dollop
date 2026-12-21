@@ -1,6 +1,9 @@
 # verbose-dollop
 
-Ansible playbook to provision a development environment on a Debian-based system.
+Ansible playbook to provision a development environment on Linux.
+
+Tools are installed with [Homebrew](https://brew.sh), so the playbook does not depend on a particular
+distribution. Only the Homebrew prerequisites and Podman come from the system package manager.
 
 [![Checks](https://github.com/pezzu/verbose-dollop/actions/workflows/checks.yml/badge.svg)](https://github.com/pezzu/verbose-dollop/actions/workflows/checks.yml)
 
@@ -10,14 +13,17 @@ Ansible playbook to provision a development environment on a Debian-based system
 ./install.sh
 ```
 
+The script installs the prerequisites, Homebrew and Ansible, then runs the playbook. It supports `apt`, `dnf`,
+`pacman` and `zypper`. Image-based systems, such as Fedora Atomic, must already include the prerequisites and Podman.
+
 ## Roles
 
 ### System
 
 Baseline system configuration and developer tooling. See [`roles/system`](roles/system/README.md).
 
-- [x] apt packages: `bat`, `build-essential`, `cloc`, `curl`, `entr`, `fd-find`, `ffmpeg`, `git`,
-  `graphviz`, `imagemagick`, `jq`, `lsd`, `ripgrep`, `stow`, `xclip`, `zoxide`, and more
+- [x] Homebrew packages: `bat`, `cloc`, `entr`, `fd`, `ffmpeg`, `graphviz`, `imagemagick`, `jq`,
+  `lsd`, `ripgrep`, `stow`, `xclip`, `zoxide`, and more
 - [x] zsh + [Oh My Zsh](https://ohmyz.sh)
 - [x] [Neovim](https://neovim.io) — installed via Homebrew
 - [x] [Nerd Fonts](https://www.nerdfonts.com) (configurable selection)
@@ -41,8 +47,9 @@ Container runtimes and build tooling. See [`roles/devtools`](roles/devtools/READ
   - [x] [nvm](https://github.com/nvm-sh/nvm) — Node.js version manager
   - [x] [rustup](https://rustup.rs) — Rust toolchain installer
   - [x] [uv](https://docs.astral.sh/uv/) — Python package and project manager
-- [x] [Docker CE](https://docs.docker.com/engine/install/debian/) (engine, buildx, compose plugin)
-- [x] [Podman](https://podman.io) (optional Docker-compatible bindings)
+- [x] [Podman](https://podman.io) — container engine
+- [x] [Docker CLI](https://docs.docker.com/reference/cli/docker/) and Compose, backed by Podman
+- [x] [Docker CE](https://docs.docker.com/engine/install/ubuntu/) — optional, Ubuntu only
 - [x] [gh cli](https://cli.github.com) — GitHub CLI
 - [x] [OpenCode](https://opencode.ai) — AI coding agent for the terminal
 - [x] [Pi Coding Agent](https://pi.dev) — AI coding agent for the terminal
@@ -115,4 +122,10 @@ Run full testing cycle:
 
 ```sh
 molecule test
+```
+
+Tests run on Ubuntu by default. Set `MOLECULE_IMAGE` to use another base image:
+
+```sh
+MOLECULE_IMAGE=fedora:45 molecule test
 ```

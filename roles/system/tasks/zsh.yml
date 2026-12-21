@@ -1,9 +1,17 @@
 ---
+# Prefer the distribution's zsh as a login shell, it keeps working even if
+# Homebrew is broken or removed.
+- name: Check if system ZSH is installed
+  ansible.builtin.stat:
+    path: /usr/bin/zsh
+  register: system_native_zsh
+
 - name: Install ZSH
-  become: true
-  ansible.builtin.apt:
+  community.general.homebrew:
     name: zsh
     state: present
+    path: "{{ system_brew_path }}"
+  when: not system_native_zsh.stat.exists
 
 - name: Install Oh My Zsh
   block:
@@ -23,11 +31,20 @@
       ansible.builtin.command:
         cmd: /tmp/ohmyzsh-install.sh
         creates: ~/.oh-my-zsh
+      environment:
+        PATH: "{{ system_brew_path }}"
       when: not system_ohmyzsh_dir.stat.exists
+
+- name: Allow Homebrew ZSH as a login shell
+  become: true
+  ansible.builtin.lineinfile:
+    path: /etc/shells
+    line: "{{ system_brew_prefix }}/bin/zsh"
+  when: not system_native_zsh.stat.exists
 
 - name: Set ZSH as default shell
   become: true
   tags: molecule-notest
   ansible.builtin.user:
-    name: "{{ lookup('env', 'USER') }}"
-    shell: /usr/bin/zsh
+    name: "{{ ansible_facts['user_id'] }}"
+    shell: "{{ system_native_zsh.stat.exists | ternary('/usr/bin/zsh', system_brew_prefix + '/bin/zsh') }}"

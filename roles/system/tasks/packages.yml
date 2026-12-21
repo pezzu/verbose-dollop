@@ -1,19 +1,11 @@
 ---
 - name: Install Packages
   block:
-    - name: Update apt cache
-      become: true
-      ansible.builtin.apt:
-        update_cache: true
-      changed_when: false
-      when: ansible_facts['os_family'] == 'Debian'
-
-    - name: Apt packages
-      become: true
-      ansible.builtin.apt:
+    - name: Homebrew packages
+      community.general.homebrew:
         name: "{{ system_packages }}"
         state: present
-      when: ansible_facts['os_family'] == 'Debian'
+        path: "{{ system_brew_path }}"
 
     - name: Define a local bin path variable
       ansible.builtin.set_fact:
@@ -25,16 +17,26 @@
         state: directory
         mode: "u=rwx,g=rx,o=rx"
 
-    - name: Create compatibility link
-      become: false
-      ansible.builtin.file:
-        src: "{{ item.src }}"
-        dest: "{{ item.dest }}"
-        state: link
-        force: false
+    # Earlier versions linked fd and bat to the apt binaries.
+    # The links would shadow the Homebrew versions.
+    - name: Check for old compatibility links
+      ansible.builtin.stat:
+        path: "{{ system_local_bin }}/{{ item.name }}"
       loop:
-        - src: "/usr/bin/fdfind"
-          dest: "{{ system_local_bin }}/fd"
-        - src: "/usr/bin/batcat"
-          dest: "{{ system_local_bin }}/bat"
-      ignore_errors: false
+        - name: fd
+          target: /usr/bin/fdfind
+        - name: bat
+          target: /usr/bin/batcat
+      register: system_compat_links
+
+    - name: Remove old compatibility links
+      ansible.builtin.file:
+        path: "{{ item.stat.path }}"
+        state: absent
+      loop: "{{ system_compat_links.results }}"
+      loop_control:
+        label: "{{ item.item.name }}"
+      when:
+        - item.stat.exists
+        - item.stat.islnk
+        - item.stat.lnk_target == item.item.target

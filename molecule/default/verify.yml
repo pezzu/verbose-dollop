@@ -7,7 +7,7 @@
 
   tasks:
     # -------------------------------------------------------------------------
-    # system role — apt packages
+    # system role — prerequisites and Homebrew packages
     # -------------------------------------------------------------------------
 
     - name: Check that git is installed
@@ -32,6 +32,8 @@
 
     - name: Check that jq is installed
       ansible.builtin.command: jq --version
+      environment:
+        PATH: "{{ target_path }}"
       register: jq_version
       changed_when: false
 
@@ -42,6 +44,8 @@
 
     - name: Check that ripgrep is installed
       ansible.builtin.command: rg --version
+      environment:
+        PATH: "{{ target_path }}"
       register: rg_version
       changed_when: false
 
@@ -52,6 +56,8 @@
 
     - name: Check that stow is installed
       ansible.builtin.command: stow --version
+      environment:
+        PATH: "{{ target_path }}"
       register: stow_version
       changed_when: false
 
@@ -62,6 +68,8 @@
 
     - name: Check that zoxide is installed
       ansible.builtin.command: zoxide --version
+      environment:
+        PATH: "{{ target_path }}"
       register: zoxide_version
       changed_when: false
 
@@ -70,29 +78,41 @@
         that: zoxide_version.rc == 0
         fail_msg: "zoxide is not installed"
 
-    # -------------------------------------------------------------------------
-    # system role — fd and bat compatibility symlinks
-    # -------------------------------------------------------------------------
+    - name: Check that fd is installed
+      ansible.builtin.command: fd --version
+      environment:
+        PATH: "{{ target_path }}"
+      register: fd_version
+      changed_when: false
 
-    - name: Check that fd symlink exists
-      ansible.builtin.stat:
-        path: "~/.local/bin/fd"
-      register: fd_symlink
-
-    - name: Assert fd symlink is present
+    - name: Assert fd is installed
       ansible.builtin.assert:
-        that: fd_symlink.stat.islnk
-        fail_msg: "fd symlink at ~/.local/bin/fd is not present"
+        that: fd_version.rc == 0
+        fail_msg: "fd is not installed"
 
-    - name: Check that bat symlink exists
-      ansible.builtin.stat:
-        path: "~/.local/bin/bat"
-      register: bat_symlink
+    - name: Check that bat is installed
+      ansible.builtin.command: bat --version
+      environment:
+        PATH: "{{ target_path }}"
+      register: bat_version
+      changed_when: false
 
-    - name: Assert bat symlink is present
+    - name: Assert bat is installed
       ansible.builtin.assert:
-        that: bat_symlink.stat.islnk
-        fail_msg: "bat symlink at ~/.local/bin/bat is not present"
+        that: bat_version.rc == 0
+        fail_msg: "bat is not installed"
+
+    - name: Check that zsh is installed
+      ansible.builtin.command: zsh --version
+      environment:
+        PATH: "{{ target_path }}"
+      register: zsh_version
+      changed_when: false
+
+    - name: Assert zsh is installed
+      ansible.builtin.assert:
+        that: zsh_version.rc == 0
+        fail_msg: "zsh is not installed"
 
     # -------------------------------------------------------------------------
     # system role — Homebrew
@@ -253,18 +273,44 @@
         fail_msg: "Oh My Zsh directory ~/.oh-my-zsh is not present"
 
     # -------------------------------------------------------------------------
-    # devtools role — Docker
+    # devtools role — Docker client
     # -------------------------------------------------------------------------
 
     - name: Check that docker CLI is installed
       ansible.builtin.command: docker --version
+      environment:
+        PATH: "{{ target_path }}"
       register: docker_version
       changed_when: false
 
     - name: Assert docker CLI is installed
       ansible.builtin.assert:
         that: docker_version.rc == 0
-        fail_msg: "docker is not installed"
+        fail_msg: "docker CLI is not installed"
+
+    - name: Check that docker compose plugin is installed
+      ansible.builtin.command: docker compose version
+      environment:
+        PATH: "{{ target_path }}"
+      register: docker_compose_version
+      changed_when: false
+
+    - name: Assert docker compose plugin is installed
+      ansible.builtin.assert:
+        that: docker_compose_version.rc == 0
+        fail_msg: "docker compose plugin is not installed"
+
+    - name: Get current docker context
+      ansible.builtin.command: docker context show
+      environment:
+        PATH: "{{ target_path }}"
+      register: docker_context
+      changed_when: false
+
+    - name: Assert docker CLI uses Podman
+      ansible.builtin.assert:
+        that: docker_context.stdout == 'podman'
+        fail_msg: "docker CLI does not use the podman context"
 
     # -------------------------------------------------------------------------
     # devtools role — Podman

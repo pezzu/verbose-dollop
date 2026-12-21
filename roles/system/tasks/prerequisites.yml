@@ -1,0 +1,40 @@
+---
+# Homebrew needs a compiler and a few basic tools from the distribution.
+# Everything else is installed with Homebrew.
+- name: Check if the system is image-based (ostree)
+  ansible.builtin.stat:
+    path: /run/ostree-booted
+  register: system_ostree_marker
+
+- name: Find missing prerequisites
+  ansible.builtin.shell: |
+    for tool in {{ system_prerequisite_commands | join(' ') }}; do
+      command -v "$tool" >/dev/null 2>&1 || echo "$tool"
+    done
+  register: system_missing_prerequisites
+  changed_when: false
+
+- name: Check that missing prerequisites can be installed
+  ansible.builtin.assert:
+    that:
+      - not system_ostree_marker.stat.exists
+      - ansible_facts['os_family'] in system_prerequisite_packages
+    fail_msg: >-
+      Install these tools manually and run the playbook again:
+      {{ system_missing_prerequisites.stdout_lines | join(', ') }}
+    quiet: true
+  when: system_missing_prerequisites.stdout_lines | length > 0
+
+- name: Update apt cache
+  become: true
+  ansible.builtin.apt:
+    update_cache: true
+  changed_when: false
+  when: ansible_facts['os_family'] == 'Debian'
+
+- name: Install missing prerequisites
+  become: true
+  ansible.builtin.package:
+    name: "{{ system_prerequisite_packages[ansible_facts['os_family']] }}"
+    state: present
+  when: system_missing_prerequisites.stdout_lines | length > 0
