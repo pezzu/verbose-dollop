@@ -2,7 +2,7 @@
 galaxy_info:
   author: Peter Sukhenko
   description: >
-    Baseline system setup: apt packages, zsh + Oh My Zsh, Neovim, Nerd Fonts,
+    Baseline system setup: command-line packages, zsh + Oh My Zsh, Neovim, Nerd Fonts,
     Homebrew, tmux, GAH, Yazi terminal file manager, Mosh mobile shell, direnv, fzf fuzzy finder,
     herdr agent multiplexer, and keyboard configuration (CapsLock ↔ Escape).
   license: MIT

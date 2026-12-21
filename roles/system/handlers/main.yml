@@ -2,6 +2,9 @@
 - name: Update font cache
   ansible.builtin.command: >
     fc-cache -fv
+  # Prefer fc-cache of the system, desktop applications use its cache
+  environment:
+    PATH: "{{ ansible_facts['env']['PATH'] }}:{{ system_brew_prefix }}/bin"
   tags:
     - skip_ansible_lint
     - molecule-notest

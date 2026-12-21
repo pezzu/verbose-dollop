@@ -9,7 +9,9 @@ driver:
 
 platforms:
   - name: instance
-    image: ubuntu:24.04
+    # Name of the built image. The base image is set in Dockerfile.j2,
+    # use MOLECULE_IMAGE environment variable to override it.
+    image: verbose-dollop
     dockerfile: Dockerfile.j2
     pre_build_image: false
 

@@ -1,0 +1,71 @@
+---
+# docker-buildx is left out on purpose. With it `docker build` runs in a
+# separate BuildKit container and does not load the image into Podman.
+- name: Install Docker client
+  community.general.homebrew:
+    name:
+      - docker
+      - docker-compose
+    state: present
+    path: "{{ system_brew_path }}"
+
+- name: Point Docker client to Podman
+  vars:
+    devtools_podman_socket: "unix:///run/user/{{ ansible_facts['user_uid'] }}/podman/podman.sock"
+  environment:
+    PATH: "{{ system_brew_path }}"
+  block:
+    - name: Check if Podman context exists
+      ansible.builtin.command: docker context inspect podman
+      register: devtools_podman_context
+      changed_when: false
+      failed_when: false
+
+    - name: Create Podman context
+      ansible.builtin.command: docker context create podman --docker "host={{ devtools_podman_socket }}"
+      when: devtools_podman_context.rc != 0
+      changed_when: true
+
+    # Only on creation, to respect a context selected by the user later
+    - name: Use Podman context
+      ansible.builtin.command: docker context use podman
+      when: devtools_podman_context.rc != 0
+      changed_when: true
+
+    # Tools that talk to the Docker API directly do not know about contexts
+    - name: Ensure environment.d exists
+      ansible.builtin.file:
+        path: "{{ ansible_facts['env']['HOME'] }}/.config/environment.d"
+        state: directory
+        mode: "0755"
+
+    - name: Set DOCKER_HOST for user sessions
+      ansible.builtin.copy:
+        content: |
+          DOCKER_HOST={{ devtools_podman_socket }}
+        dest: "{{ ansible_facts['env']['HOME'] }}/.config/environment.d/docker-host.conf"
+        mode: "0644"
+
+- name: Register Homebrew Docker plugins
+  vars:
+    devtools_docker_config_path: "{{ ansible_facts['env']['HOME'] }}/.docker/config.json"
+    devtools_docker_config: "{{ devtools_docker_config_file.content | b64decode | from_json }}"
+    devtools_docker_plugin_dirs: "{{ devtools_docker_config.cliPluginsExtraDirs | default([], true) }}"
+    devtools_brew_plugin_dir: "{{ system_brew_prefix }}/lib/docker/cli-plugins"
+  block:
+    - name: Read Docker client config
+      ansible.builtin.slurp:
+        src: "{{ devtools_docker_config_path }}"
+      register: devtools_docker_config_file
+      no_log: true
+
+    - name: Add Homebrew plugin directory to Docker client config
+      ansible.builtin.copy:
+        content: >-
+          {{ devtools_docker_config
+             | combine({'cliPluginsExtraDirs': devtools_docker_plugin_dirs + [devtools_brew_plugin_dir]})
+             | to_nice_json }}
+        dest: "{{ devtools_docker_config_path }}"
+        mode: "0600"
+      when: devtools_brew_plugin_dir not in devtools_docker_plugin_dirs
+      no_log: true

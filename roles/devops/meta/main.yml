@@ -16,4 +16,6 @@ galaxy_info:
     - k9s
     - kubectx
 
-dependencies: []
+# Homebrew and its variables come from the system role
+dependencies:
+  - role: system

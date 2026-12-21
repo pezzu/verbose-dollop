@@ -109,7 +109,9 @@
           dockerfile: "{{ molecule_ephemeral_directory }}/Dockerfile_{{ _image_name }}"
           pull: "{{ item.item.pull | default(true) }}"
           network: "{{ item.item.network_mode | default(omit) }}"
-          args: "{{ item.item.buildargs | default(omit) }}"
+          args: >-
+            {{ {'BASE_IMAGE': lookup('env', 'MOLECULE_IMAGE')}
+            if lookup('env', 'MOLECULE_IMAGE') else omit }}
           platform: "{{ item.item.platform | default(omit) }}"
         name: "molecule_local/{{ item.item.image }}"
         docker_host: >-

@@ -3,8 +3,15 @@
   community.general.homebrew_tap:
     name: janosmiko/tap
     state: present
-    path: >-
-      /home/linuxbrew/.linuxbrew/bin:/opt/homebrew/bin:/usr/local/bin:{{ ansible_facts['env']['PATH'] }}
+    path: "{{ system_brew_path }}"
+
+# Homebrew refuses to load formulae from third-party taps unless they are trusted
+- name: Trust lfk formula
+  ansible.builtin.command: brew trust --formula janosmiko/tap/lfk
+  environment:
+    PATH: "{{ system_brew_path }}"
+  register: devops_lfk_trust
+  changed_when: "'Already trusted' not in devops_lfk_trust.stdout"
 
 - name: Install Kubernetes packages
   community.general.homebrew:
@@ -16,4 +23,4 @@
       - k9s
       - janosmiko/tap/lfk
     state: present
-    path: "/home/linuxbrew/.linuxbrew/bin:/opt/homebrew/bin:/usr/local/bin:{{ ansible_facts['env']['PATH'] }}"
+    path: "{{ system_brew_path }}"

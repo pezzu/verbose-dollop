@@ -5,11 +5,10 @@
       community.general.homebrew:
         name: rustup
         state: present
-        path: >-
-          /home/linuxbrew/.linuxbrew/bin:/opt/homebrew/bin:/usr/local/bin:{{ ansible_facts['env']['PATH'] }}
+        path: "{{ system_brew_path }}"
 
     - name: Set stable as default Rust toolchain
-      ansible.builtin.command: /home/linuxbrew/.linuxbrew/opt/rustup/bin/rustup default stable
+      ansible.builtin.command: "{{ system_brew_prefix }}/opt/rustup/bin/rustup default stable"
       register: devtools_rustup_default
       changed_when: "'downloading' in devtools_rustup_default.stdout"
       failed_when: devtools_rustup_default.rc != 0

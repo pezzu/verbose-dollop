@@ -1,9 +1,14 @@
 ---
-- name: Import Docker tasks
-  ansible.builtin.import_tasks: docker.yml
-
 - name: Import Podman tasks
   ansible.builtin.import_tasks: podman.yml
+
+- name: Import Docker client tasks
+  ansible.builtin.import_tasks: docker_client.yml
+  when: not devtools_docker_engine | bool
+
+- name: Import Docker Engine tasks
+  ansible.builtin.import_tasks: docker_engine.yml
+  when: devtools_docker_engine | bool
 
 - name: Import Rustup tasks
   ansible.builtin.import_tasks: rustup.yml

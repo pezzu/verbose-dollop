@@ -42,8 +42,14 @@ jobs:
           VALIDATE_YAML: true
 
   integration:
-    name: Integration
+    name: Integration (${{ matrix.image }})
     runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        image:
+          - ubuntu:24.04
+          - fedora:45
     permissions:
       contents: read
     steps:
@@ -60,3 +66,5 @@ jobs:
 
       - name: Run Molecule tests
         run: molecule test
+        env:
+          MOLECULE_IMAGE: ${{ matrix.image }}
