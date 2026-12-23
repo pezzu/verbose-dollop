@@ -41,7 +41,7 @@ function missing_prerequisites() {
     local tool
     local -a missing=()
 
-    for tool in cc c++ curl file git make ps python3 unzip
+    for tool in cc curl file git make ps python3 unzip
     do
         has_command "$tool" || missing+=("$tool")
     done
@@ -75,7 +75,7 @@ function install_prerequisites() {
     elif has_command dnf
     then
         authorize_sudo
-        sudo -n dnf -q install -y curl file gcc gcc-c++ git make procps-ng python3 unzip
+        sudo -n dnf -q install -y curl file gcc git make procps-ng python3 unzip
     elif has_command pacman
     then
         authorize_sudo
@@ -83,7 +83,7 @@ function install_prerequisites() {
     elif has_command zypper
     then
         authorize_sudo
-        sudo -n zypper -q -n install curl file gcc gcc-c++ git make procps python3 unzip
+        sudo -n zypper -q -n install curl file gcc git make procps python3 unzip
     else
         echo "Unsupported package manager. Install the missing tools and run the script again."
         exit 1

@@ -6,7 +6,6 @@ system_brew_path: "{{ system_brew_prefix }}/bin:/opt/homebrew/bin:/usr/local/bin
 # Keep in sync with install.sh.
 system_prerequisite_commands:
   - cc
-  - c++
   - curl
   - file
   - git
@@ -26,7 +25,6 @@ system_prerequisite_packages:
     - curl
     - file
     - gcc
-    - gcc-c++
     - git
     - make
     - procps-ng
@@ -42,7 +40,6 @@ system_prerequisite_packages:
     - curl
     - file
     - gcc
-    - gcc-c++
     - git
     - make
     - procps
